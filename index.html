@@ -1,1 +1,357 @@
-123
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas 🎄</title>
+  <style>
+    :root {
+      --bg-color: #0b0e14;
+      --card-bg: rgba(18, 24, 36, 0.94);
+      --border-glow: rgba(255, 215, 110, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: radial-gradient(circle at 50% 42%, #161d2b 0%, #0b0e14 75%);
+      color: #e6edf3;
+      font-family: 'Courier New', Courier, 'Lucida Console', Monaco, monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 背景飄雪與隱藏愛心畫布 */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 右上角音樂控制鈕 */
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f0f6fc;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill:hover {
+      background: rgba(255, 215, 110, 0.18);
+      border-color: rgba(255, 215, 110, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-pill.playing {
+      border-color: #ffd166;
+      color: #ffd166;
+      box-shadow: 0 0 12px rgba(255, 209, 102, 0.3);
+    }
+
+    /* 主視覺容器 */
+    .stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px;
+    }
+
+    #ascii-art {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.05em;
+      white-space: pre;
+      text-align: center;
+      text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+      transition: font-size 0.15s ease;
+    }
+
+    /* 色系與發光定義 */
+    .c-title-snow { color: #f8fafc; text-shadow: 0 0 6px rgba(255,255,255,0.5); }
+    .c-title-red  { color: #e63946; text-shadow: 0 0 8px rgba(230,57,70,0.45); }
+    .c-star       { color: #ffd166; text-shadow: 0 0 12px rgba(255,209,102,0.85); }
+    .c-star-ray   { color: #ffe8a3; text-shadow: 0 0 8px rgba(255,232,163,0.6); }
+    .c-tree-dark  { color: #1b4332; }
+    .c-tree-mid   { color: #2d6a4f; }
+    .c-tree-light { color: #52b788; }
+    .c-trunk      { color: #7f4f24; }
+    .c-bulb-warm  { color: #ffea00; text-shadow: 0 0 10px rgba(255,234,0,0.9); }
+    .c-bulb-red   { color: #ff4d6d; text-shadow: 0 0 10px rgba(255,77,109,0.9); }
+    .c-bulb-blue  { color: #4cc9f0; text-shadow: 0 0 10px rgba(76,201,240,0.9); }
+    .c-bulb-dim   { color: #6c757d; text-shadow: none; }
+    .c-snow       { color: #dbeafe; }
+    .c-snow-shade { color: #93c5fd; }
+    .c-hat        { color: #4a5568; }
+    .c-carrot     { color: #fb8500; }
+    .c-deer       { color: #b07d62; }
+    .c-antler     { color: #7f5539; }
+    .c-gift-red   { color: #d62828; }
+    .c-gift-green { color: #2b9348; }
+    .c-gift-gold  { color: #f77f00; }
+    .c-ribbon     { color: #ffd166; text-shadow: 0 0 6px rgba(255,209,102,0.5); }
+
+    /* 可點擊禮物互動區 */
+    .gift-trigger {
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+    .gift-trigger:hover {
+      filter: brightness(1.35);
+    }
+
+    /* 底部微提示 */
+    .hint {
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(219, 234, 254, 0.72);
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px dashed rgba(255, 209, 102, 0.35);
+      animation: pulseHint 2.6s infinite ease-in-out;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    /* 專屬聖誕小卡彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.78);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(255, 209, 102, 0.15);
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      padding: 28px 24px;
+      position: relative;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+
+    .modal-backdrop.open .card {
+      transform: translateY(0) scale(1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px;
+    }
+
+    .card-to {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffd166;
+      letter-spacing: 0.04em;
+    }
+
+    .card-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .card-close:hover {
+      color: #fff;
+    }
+
+    .card-body {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #e2e8f0;
+      white-space: pre-line;
+      margin-bottom: 20px;
+    }
+
+    .card-footer {
+      text-align: right;
+      font-size: 14px;
+      color: #fda4af;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="controls">
+    <button id="music-btn" class="btn-pill" title="播放聖誕八音盒">
+      <span id="music-icon">🎵</span>
+      <span id="music-text">八音盒</span>
+    </button>
+  </div>
+
+  <main class="stage">
+    <pre id="ascii-art" aria-label="ASCII 聖誕樹"></pre>
+    <div class="hint" id="open-card-btn">🎁 點擊樹下的禮物盒，拆開給你的聖誕小卡</div>
+  </main>
+
+  <!-- 專屬祝福卡片彈窗 -->
+  <div class="modal-backdrop" id="card-modal">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-to" id="card-to-text">To 特別的你 ✨</div>
+        <button class="card-close" id="close-card-btn" aria-label="關閉">&times;</button>
+      </div>
+      <div class="card-body" id="card-body-text"></div>
+      <div class="card-footer" id="card-from-text"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 💌 【在這裡修改給曖昧對象的專屬祝福】
+    // 也可以透過網址參數覆蓋，例如：?to=小美
+    // ==========================================
+    const CARD_CONFIG = {
+      to: "To 特別的你 ✨",
+      message: "今年的聖誕節，想把這棵不會凋謝的聖誕樹送給你。\n\n謝謝你出現在我的生活裡，讓平常的日子都變得很有趣。\n希望接下來的冬天，還有往後的很多節日，都能有機會一起過。\n\n聖誕快樂，每天都要開開心心的！",
+      from: "From 偷偷寫網頁給你的我 🎄"
+    };
+
+    // 支援網址參數 ?to=對方名字
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("to")) {
+      CARD_CONFIG.to = `To ${urlParams.get("to")} ✨`;
+    }
+
+    document.getElementById("card-to-text").textContent = CARD_CONFIG.to;
+    document.getElementById("card-body-text").textContent = CARD_CONFIG.message;
+    document.getElementById("card-from-text").textContent = CARD_CONFIG.from;
+
+    // ==========================================
+    // 🎨 ASCII 聖誕樹圖層定義
+    // 密度規範：
+    //   高密度 (暗部/陰影): @, #, M, W
+    //   中密度 (主體層次): %, &, *, +, =
+    //   低密度 (亮部/高光): ^, ~, :, ., '
+    // ==========================================
+    const ART_LINES = [
+      // MERRY CHRISTMAS 積雪頂部
+      [
+        { t: "    .^^.  .^^.  .^^^^.  .^^^^.  .^.  .^.      .^^^^.  .^.  .^.  .^^^^.  .^^.  .^^^^.  .^^^^^.  .^^.  .^^.  .^^.  .^^^^.    ", c: "c-title-snow" }
+      ],
+      [
+        { t: "    @##@..@##@  @####@  @####@  @#@..@#@      @####@  @#@..@#@  @####@  @##@  @####@  @#####@  @##@..@##@  @##@  @####@    ", c: "c-title-red" }
+      ],
+      [
+        { t: "    @#@#@@#@#@  @#%^^   @#%^^@  @#%^^@#@      @#%^^   @#%^^@#@  @#%^^@  @##@  @#%^^^  ^^@#@^^  @#@#@@#@#@  @##@  @#%^^^    ", c: "c-title-red" }
+      ],
+      [
+        { t: "    @#@.##.@#@  @###%   @####@  @####@#@      @#@     @######@  @####@  @##@  ^####@    @#@    @#@.##.@#@  @##@  ^####@    ", c: "c-title-red" }
+      ],
+      [
+        { t: "    @#@ ^^ @#@  @#%^^   @#% @#@   ^@#@        @#%^^.  @#%^^@#@  @#% @#@ @##@  ...%#@    @#@    @#@ ^^ @#@  @##@  ...%#@    ", c: "c-title-red" }
+      ],
+      [
+        { t: "    @#@    @#@  @####@  @#@ ^#@   @#@         @####@  @#@  @#@  @#@ ^#@ @##@  @####@    @#@    @#@    @#@  @##@  @####@    ", c: "c-title-red" }
+      ],
+      [
+        { t: "                                                         .  ^  .                                                           ", c: "c-star-ray" }
+      ],
+      // 樹頂五角星與光芒
+      [
+        { t: "                                                       \\   /@\\   /                                                         ", c: "c-star-ray" }
+      ],
+      [
+        { t: "                                                    -- == ", c: "c-star-ray" },
+        { t: "@@@@@", c: "c-star" },
+        { t: " == --                                                      ", c: "c-star-ray" }
+      ],
+      [
+        { t: "                                                       / ", c: "c-star-ray" },
+        { t: "@#%@%#@", c: "c-star" },
+        { t: " \\                                                        ", c: "c-star-ray" }
+      ],
+      [
+        { t: "                                                      / ", c: "c-star-ray" },
+        { t: "^@#@ ^@#^", c: "c-star" },
+        { t: " \\                                                       ", c: "c-star-ray" }
+      ],
+      // 樹冠層次（深淺綠密度漸層 + 彩燈 + 裝飾球）
+      [
+        { t: "                                                         ^", c: "c-tree-light" },
+        { t: "%#%", c: "c-tree-mid" },
+        { t: "^                                                         ", c: "c-tree-light" }
+      ],
+      [
+        { t: "                                                        ^", c: "c-tree-light" },
+        { t: "%", c: "c-tree-mid" },
+        { t: "@", c: "c-bulb-red", bulb: 1 },
+        { t: "##", c: "c-tree-dark" },
+        { t: "%^                                                        ", c: "c-tree-light" }
+      ],
+      [
+        { t: "
