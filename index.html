@@ -54,7 +54,7 @@
         radial-gradient(ellipse at 50% 100%, rgba(115, 36, 36, 0.18), transparent 45%),
         #03080e;
       opacity: 1;
-      transition: opacity 850ms ease, visibility 850ms ease;
+      transition: opacity 360ms ease, visibility 360ms ease;
     }
 
     .christmas-gate::before,
@@ -595,16 +595,18 @@
 
     .greeting-card {
       position: fixed;
-      width: min(380px, calc(100vw - 32px));
-      max-height: calc(100vh - 32px);
+      width: min(420px, calc(100vw - 32px));
       max-height: calc(100dvh - 32px);
       overflow-y: auto;
-      padding: 34px 30px 26px;
-      border: 1px solid var(--card-color, rgba(255, 209, 102, 0.82));
-      background: linear-gradient(145deg, #14221d, #071014 78%);
+      padding: 26px 24px 28px;
+      border: 1px solid color-mix(in srgb, var(--card-color, #ffd166) 58%, transparent);
+      border-radius: 16px;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,0.035), transparent 38%),
+        linear-gradient(145deg, #17251f, #091216 78%);
       color: var(--snow);
       text-align: center;
-      box-shadow: 0 20px 70px rgba(0, 0, 0, 0.65), 0 0 32px var(--card-glow, rgba(255, 209, 102, 0.12));
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72), 0 0 38px var(--card-glow, rgba(255, 209, 102, 0.12));
     }
 
     .greeting-card::backdrop {
@@ -614,24 +616,26 @@
 
     .card-close {
       position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 44px;
-      height: 44px;
+      top: 8px;
+      right: 8px;
+      width: 42px;
+      height: 42px;
       border: 0;
-      background: transparent;
-      color: var(--snow);
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+      color: rgba(255,248,232,0.72);
       font: inherit;
-      font-size: 25px;
+      font-size: 23px;
       cursor: pointer;
+      z-index: 5;
     }
 
     .memory-orb {
       position: relative;
       overflow: hidden;
-      width: 58px;
-      height: 58px;
-      margin: 0 auto 14px;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
       border: 1.5px solid rgba(255, 255, 255, 0.92);
       border-radius: 50%;
       background:
@@ -680,18 +684,25 @@
     .emotion-dots span:nth-child(5) { color: #72c78b; background: #72c78b; }
 
     .greeting-card h2 {
-      margin: 0 0 12px;
-      color: var(--gold);
+      margin: 6px 0 18px;
+      color: var(--card-color, var(--gold));
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 400;
+      letter-spacing: 1.2px;
     }
 
     .greeting-card p {
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
+      margin: 0 auto;
+      max-width: 300px;
+      color: rgba(255,248,232,0.94);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
       font-size: 16px;
-      line-height: 1.7;
+      font-weight: 400;
+      line-height: 1.82;
+      letter-spacing: 0.6px;
+      text-wrap: balance;
+      text-align: center;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -783,11 +794,25 @@
 
       .greeting-card {
         width: calc(100vw - 32px);
-        padding: 38px 22px 24px;
+        padding: 26px 24px 28px;
+        border-radius: 16px;
       }
 
       .greeting-card h2 {
-        font-size: 24px;
+        margin-top: 4px;
+        font-size: 25px;
+      }
+
+      .greeting-card p {
+        max-width: 300px;
+        font-size: 16px;
+        line-height: 1.78;
+      }
+
+      .memory-orb {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 12px;
       }
     }
 
@@ -832,6 +857,10 @@
       }
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body>
@@ -847,10 +876,10 @@
         <div class="countdown-unit"><span class="countdown-value" id="countdown-minutes">00</span><span class="countdown-label">分</span></div>
         <div class="countdown-unit"><span class="countdown-value" id="countdown-seconds">00</span><span class="countdown-label">秒</span></div>
       </div>
-      <button class="gate-button" id="enter-christmas" type="button" hidden>進入聖誕世界</button>
+      <button class="gate-button" id="enter-christmas" type="button" hidden>點我！點我！</button>
     </div>
   </section>
-  <audio id="bgm" src="./music/christmas.mp3" loop preload="none"></audio>
+  <audio id="bgm" src="./my-christmas.mp3" preload="auto"></audio>
   <main class="stage is-gated" id="christmas-stage" aria-hidden="true" inert>
     <h1 class="christmas-title">
       <span class="title-copy">
@@ -959,8 +988,8 @@
 
       if (isChristmas) {
         gateOverline.textContent = "MERRY CHRISTMAS";
-        gateTitle.textContent = "聖誕節到了";
-        gateCopy.textContent = "點亮這個夜晚，打開你的聖誕祝福。";
+        gateTitle.textContent = "鼻鼻，聖誕節了呢";
+        gateCopy.textContent = "沒有聖誕老公公，只有我";
         gateCountdown.hidden = true;
         enterChristmas.hidden = false;
         return;
@@ -988,6 +1017,14 @@
     window.setInterval(updateChristmasGate, 1000);
 
     enterChristmas.addEventListener("click", () => {
+      bgm.load();
+      bgm.addEventListener("loadedmetadata", () => {
+        bgm.currentTime = CHORUS_START;
+        bgm.play().catch((error) => {
+          console.error("音樂播放失敗，請確認 不在乎.mp3 可正常存取。", error);
+        });
+      }, { once: true });
+
       if (testChristmas) {
         stage.classList.remove("is-gated");
         stage.classList.add("is-entered");
@@ -995,52 +1032,49 @@
         stage.removeAttribute("aria-hidden");
         christmasGate.classList.add("is-dismissed");
         christmasGate.setAttribute("aria-hidden", "true");
-        window.setTimeout(() => christmasGate.remove(), 900);
+        window.setTimeout(() => christmasGate.remove(), 380);
         return;
       }
 
       if (new Date() < new Date(new Date().getFullYear(), 11, 25)) return;
 
-      bgm.play().catch((error) => {
-        console.error("音樂播放失敗，請確認 ./music/christmas.mp3 存在。", error);
-      });
       stage.classList.remove("is-gated");
       stage.classList.add("is-entered");
       stage.inert = false;
       stage.removeAttribute("aria-hidden");
       christmasGate.classList.add("is-dismissed");
       christmasGate.setAttribute("aria-hidden", "true");
-      window.setTimeout(() => christmasGate.remove(), 900);
+      window.setTimeout(() => christmasGate.remove(), 380);
     });
 
     const emotionCards = {
       joy: {
         title: "樂樂的記憶",
-        message: "願你每天都有一點值得微笑的事，<br />也記得把快樂分享給自己和身邊的人。",
+        message: "樂樂有什麼好說的，<br />哪天跟你一起不快樂了，<br />喜歡跟你聊天、跟你玩、聽你聲音。",
         color: "#ffd166",
         glow: "rgba(255, 209, 102, 0.28)"
       },
       sadness: {
         title: "憂憂的記憶",
-        message: "難過的時候，也允許自己慢慢走，<br />願有人陪你，把沉重分擔一點。",
+        message: "鼻鼻心情不好的時候，<br />我不知道怎麼安慰你，<br />想找你又怕打擾到你，<br />就想陪你，<br />希望你都好好的。",
         color: "#70d9ee",
         glow: "rgba(112, 217, 238, 0.28)"
       },
       anger: {
         title: "怒怒的記憶",
-        message: "累了就停下來，不必事事都硬撐，<br />願你能好好休息，重新找到力量。",
+        message: "有時候玩遊戲真的會不開心，<br />然後鼻鼻超可愛，<br />還問我是不是不開心。<br />當然是啊氣死我了，<br />不過有你在就要繼續玩，<br />好喜歡你。",
         color: "#ff4e55",
         glow: "rgba(255, 78, 85, 0.28)"
       },
       surprise: {
         title: "驚驚的記憶",
-        message: "願生活偶爾為你準備意外驚喜，<br />讓平凡的日子也多一點閃亮。",
+        message: "雖然我常常冷冷淡淡的，<br />不過還是有一些小情緒。<br />但每次鼻鼻出現就好多了，<br />有你在就好。",
         color: "#b98ce8",
         glow: "rgba(185, 140, 232, 0.28)"
       },
       disgust: {
         title: "厭厭的記憶",
-        message: "願你學會說不，留下真正喜歡的事，<br />把時間交給讓你安心的人與選擇。",
+        message: "討厭你睡那麼久，<br />想你的時候找不到你。<br />討厭我那麼閒，<br />沒事的時候就會想你。",
         color: "#72c78b",
         glow: "rgba(114, 199, 139, 0.28)"
       }
@@ -1408,6 +1442,17 @@
 
       if (!reducedMotion) window.requestAnimationFrame(drawTree);
     }
+
+    const CHORUS_START = 45;
+    const CHORUS_END = 105;
+    bgm.volume = 0.18;
+    bgm.loop = false;
+
+    bgm.addEventListener("timeupdate", () => {
+      if (bgm.currentTime >= CHORUS_END) {
+        bgm.currentTime = CHORUS_START;
+      }
+    });
 
     const snowflakes = [];
     let snowWidth = 0;
