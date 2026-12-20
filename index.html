@@ -983,7 +983,7 @@
 
     function updateChristmasGate() {
       const now = new Date();
-      const christmas = new Date(now.getFullYear(), 11, 25);
+      const christmas = new Date(now.getFullYear(), 10, 25);
       const isChristmas = now >= christmas || new URLSearchParams(window.location.search).has("testChristmas");
 
       if (isChristmas) {
